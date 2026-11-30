@@ -75,3 +75,32 @@ BEGIN
     END LOOP;
 END;
 /
+
+CREATE OR REPLACE PROCEDURE ch11_dep_emp_proc ( p_department_id IN departments.department_id%TYPE )
+IS
+    TYPE emp_rec IS RECORD (
+        employee_id     employees.employee_id%TYPE,
+        emp_name        employees.emp_name%TYPE,
+        department_name departments.department_name%TYPE );
+
+    TYPE nt_emp_type IS TABLE OF emp_rec;
+
+    nt_emp nt_emp_type;
+BEGIN
+    SELECT a.employee_id, a.emp_name, b.department_name
+      BULK COLLECT INTO nt_emp
+      FROM employees a, departments b
+     WHERE a.department_id = b.department_id
+       AND a.department_id = p_department_id
+     ORDER BY a.employee_id;
+
+    FOR i IN 1..nt_emp.COUNT
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(nt_emp(i).employee_id || ' / ' ||
+                             nt_emp(i).emp_name    || ' / ' ||
+                             nt_emp(i).department_name);
+    END LOOP;
+END;
+/
+
+EXEC ch11_dep_emp_proc(60);
