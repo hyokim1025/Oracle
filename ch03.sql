@@ -52,3 +52,9 @@ SELECT *
 SELECT employee_id, emp_name
   FROM employees
  WHERE commission_pct IS NULL;
+
+SELECT employee_id, salary
+  FROM employees
+ WHERE salary >= 2000
+   AND salary <= 2500
+ ORDER BY employee_id;
