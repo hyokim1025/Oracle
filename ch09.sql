@@ -98,3 +98,60 @@ SELECT * FROM jobs WHERE job_id = 'SM_JOB1';
 EXEC my_new_job_proc2('SM_JOB1', 'Sample JOB1 Changed', 2000, 6000);
 
 SELECT * FROM jobs WHERE job_id = 'SM_JOB1';
+
+CREATE TABLE ch09_departments AS
+SELECT DEPARTMENT_ID, DEPARTMENT_NAME, PARENT_ID
+  FROM DEPARTMENTS;
+
+CREATE OR REPLACE PROCEDURE my_dept_manage_proc
+( p_department_id   IN ch09_departments.department_id%TYPE,
+  p_department_name IN ch09_departments.department_name%TYPE,
+  p_parent_id       IN ch09_departments.parent_id%TYPE,
+  p_flag            IN VARCHAR2 )
+IS
+    vn_emp_cnt NUMBER := 0;
+BEGIN
+    IF p_flag = 'upsert' THEN
+        MERGE INTO ch09_departments a
+        USING ( SELECT p_department_id AS department_id FROM dual ) b
+           ON ( a.department_id = b.department_id )
+         WHEN MATCHED THEN
+              UPDATE SET a.department_name = p_department_name,
+                         a.parent_id       = p_parent_id
+         WHEN NOT MATCHED THEN
+              INSERT ( a.department_id, a.department_name, a.parent_id )
+              VALUES ( p_department_id, p_department_name, p_parent_id );
+
+    ELSIF p_flag = 'delete' THEN
+        SELECT COUNT(*)
+          INTO vn_emp_cnt
+          FROM employees
+         WHERE department_id = p_department_id;
+
+        IF vn_emp_cnt > 0 THEN
+            DBMS_OUTPUT.PUT_LINE('Warning: department ' || p_department_id ||
+                                 ' has ' || vn_emp_cnt || ' employees. Not deleted.');
+            RETURN;
+        END IF;
+
+        DELETE ch09_departments
+         WHERE department_id = p_department_id;
+    END IF;
+
+    COMMIT;
+END;
+/
+
+SET SERVEROUTPUT ON
+
+EXEC my_dept_manage_proc(300, 'Test Dept', 10, 'upsert');
+SELECT * FROM ch09_departments WHERE department_id = 300;
+
+EXEC my_dept_manage_proc(300, 'Test Dept Changed', 20, 'upsert');
+SELECT * FROM ch09_departments WHERE department_id = 300;
+
+EXEC my_dept_manage_proc(60, NULL, NULL, 'delete');
+SELECT * FROM ch09_departments WHERE department_id = 60;
+
+EXEC my_dept_manage_proc(300, NULL, NULL, 'delete');
+SELECT * FROM ch09_departments WHERE department_id = 300;
