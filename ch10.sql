@@ -37,3 +37,5 @@ SELECT * FROM ch10_departments WHERE department_id = 300;
 
 EXEC ch10_iud_dep_proc(300, NULL, 'D');
 SELECT * FROM ch10_departments WHERE department_id = 300;
+
+EXEC ch10_iud_dep_proc (10, '총무기획부', 'I');
