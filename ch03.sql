@@ -48,3 +48,7 @@ COMMIT;
 SELECT *
   FROM ex3_3
  ORDER BY employee_id;
+
+SELECT employee_id, emp_name
+  FROM employees
+ WHERE commission_pct IS NULL;
