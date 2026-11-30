@@ -33,3 +33,16 @@ SELECT a.constraint_name, a.constraint_type, b.column_name, b.position
  WHERE a.constraint_name = b.constraint_name
    AND a.table_name = 'ORDER_ITEMS'
  ORDER BY b.position;
+
+CREATE TABLE PROMOTIONS (
+    PROMO_ID    NUMBER(6,0),
+    PROMO_NAME  VARCHAR2(20),
+    CONSTRAINT PK_PROMOTIONS PRIMARY KEY (PROMO_ID)
+);
+
+DESC PROMOTIONS;
+
+SELECT a.constraint_name, a.constraint_type, b.column_name
+  FROM user_constraints a, user_cons_columns b
+ WHERE a.constraint_name = b.constraint_name
+   AND a.table_name = 'PROMOTIONS';
