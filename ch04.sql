@@ -9,3 +9,7 @@ SELECT employee_id AS emp_id,
   FROM employees
  WHERE MONTHS_BETWEEN(SYSDATE, hire_date) / 12 >= 10
  ORDER BY years_of_service DESC, hire_date;
+
+SELECT cust_id, cust_name, cust_main_phone_number,
+       REPLACE(cust_main_phone_number, '-', '/') AS new_phone_number
+  FROM customers;
