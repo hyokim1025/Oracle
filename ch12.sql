@@ -1,0 +1,74 @@
+CREATE OR REPLACE PACKAGE hr_pkg2 IS
+    FUNCTION fn_get_dep_name ( p_department_id IN NUMBER )
+    RETURN VARCHAR2;
+
+    PROCEDURE new_dep_proc ( p_department_id   IN NUMBER,
+                             p_department_name IN VARCHAR2,
+                             p_parent_id       IN NUMBER );
+
+    PROCEDURE del_dep_proc ( p_department_id IN NUMBER );
+END hr_pkg2;
+/
+
+CREATE OR REPLACE PACKAGE BODY hr_pkg2 IS
+    FUNCTION fn_get_dep_name ( p_department_id IN NUMBER )
+    RETURN VARCHAR2
+    IS
+        vs_dep_name departments.department_name%TYPE;
+    BEGIN
+        SELECT department_name
+          INTO vs_dep_name
+          FROM departments
+         WHERE department_id = p_department_id;
+
+        RETURN vs_dep_name;
+    END fn_get_dep_name;
+
+    PROCEDURE new_dep_proc ( p_department_id   IN NUMBER,
+                             p_department_name IN VARCHAR2,
+                             p_parent_id       IN NUMBER )
+    IS
+    BEGIN
+        INSERT INTO departments (department_id, department_name, parent_id,
+                                 create_date, update_date)
+        VALUES (p_department_id, p_department_name, p_parent_id,
+                SYSDATE, SYSDATE);
+
+        COMMIT;
+    END new_dep_proc;
+
+    PROCEDURE del_dep_proc ( p_department_id IN NUMBER )
+    IS
+        vn_emp_cnt NUMBER := 0;
+    BEGIN
+        SELECT COUNT(*)
+          INTO vn_emp_cnt
+          FROM employees
+         WHERE department_id = p_department_id;
+
+        IF vn_emp_cnt > 0 THEN
+            DBMS_OUTPUT.PUT_LINE('Department ' || p_department_id || ' has ' || vn_emp_cnt ||
+                                 ' employees. It cannot be deleted.');
+            RETURN;
+        END IF;
+
+        DELETE departments
+         WHERE department_id = p_department_id;
+
+        COMMIT;
+
+        DBMS_OUTPUT.PUT_LINE('Department ' || p_department_id || ' was deleted.');
+    END del_dep_proc;
+END hr_pkg2;
+/
+
+SET SERVEROUTPUT ON
+
+SELECT hr_pkg2.fn_get_dep_name(60) AS dep_name FROM dual;
+
+EXEC hr_pkg2.new_dep_proc(300, 'Test Dept', 10);
+SELECT hr_pkg2.fn_get_dep_name(300) AS dep_name FROM dual;
+
+EXEC hr_pkg2.del_dep_proc(60);
+EXEC hr_pkg2.del_dep_proc(300);
+SELECT * FROM departments WHERE department_id IN (60, 300);
