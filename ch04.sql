@@ -13,3 +13,7 @@ SELECT employee_id AS emp_id,
 SELECT cust_id, cust_name, cust_main_phone_number,
        REPLACE(cust_main_phone_number, '-', '/') AS new_phone_number
   FROM customers;
+
+SELECT cust_id, cust_name, cust_main_phone_number,
+       TRANSLATE(cust_main_phone_number, '0123456789', 'qwertyuiop') AS encrypted_phone
+  FROM customers;
