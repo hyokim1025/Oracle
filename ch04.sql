@@ -17,3 +17,12 @@ SELECT cust_id, cust_name, cust_main_phone_number,
 SELECT cust_id, cust_name, cust_main_phone_number,
        TRANSLATE(cust_main_phone_number, '0123456789', 'qwertyuiop') AS encrypted_phone
   FROM customers;
+
+SELECT cust_id, cust_name, cust_year_of_birth,
+       EXTRACT(YEAR FROM SYSDATE) - cust_year_of_birth AS age,
+       DECODE(TRUNC(EXTRACT(YEAR FROM SYSDATE) - cust_year_of_birth, -1),
+              30, '30s',
+              40, '40s',
+              50, '50s',
+                  'Others') AS age_group
+  FROM customers;
