@@ -72,3 +72,24 @@ SELECT hr_pkg2.fn_get_dep_name(300) AS dep_name FROM dual;
 EXEC hr_pkg2.del_dep_proc(60);
 EXEC hr_pkg2.del_dep_proc(300);
 SELECT * FROM departments WHERE department_id IN (60, 300);
+
+CREATE OR REPLACE PACKAGE ch12_seq_pkg IS
+    FUNCTION get_nextval RETURN NUMBER;
+END ch12_seq_pkg;
+/
+
+CREATE OR REPLACE PACKAGE BODY ch12_seq_pkg IS
+    gn_seq NUMBER := 0;
+
+    FUNCTION get_nextval RETURN NUMBER
+    IS
+    BEGIN
+        gn_seq := gn_seq + 1;
+        RETURN gn_seq;
+    END get_nextval;
+END ch12_seq_pkg;
+/
+
+SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
+SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
+SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
