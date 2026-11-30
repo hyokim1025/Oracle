@@ -50,3 +50,28 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('count : ' || va_emp.COUNT);
 END;
 /
+
+CREATE OR REPLACE TYPE nt_ch11_emp IS TABLE OF VARCHAR2(80);
+/
+
+SELECT type_name, typecode
+  FROM user_types
+ WHERE type_name = 'NT_CH11_EMP';
+
+DECLARE
+    nt_emp nt_ch11_emp := nt_ch11_emp();
+BEGIN
+    FOR rec IN ( SELECT emp_name
+                   FROM employees
+                  WHERE department_id = 60 )
+    LOOP
+        nt_emp.EXTEND;
+        nt_emp(nt_emp.COUNT) := rec.emp_name;
+    END LOOP;
+
+    FOR i IN 1..nt_emp.COUNT
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(i || ' : ' || nt_emp(i));
+    END LOOP;
+END;
+/
