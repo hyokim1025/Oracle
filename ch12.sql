@@ -144,3 +144,59 @@ END;
 /
 
 EXEC ch12_exacur_pkg.dep_info_proc(100);
+
+CREATE OR REPLACE PACKAGE ch12_dep_hier_pkg IS
+    FUNCTION get_dep_hierarchy ( p_department_id IN NUMBER )
+    RETURN VARCHAR2;
+
+    FUNCTION get_dep_hierarchy ( p_department_id IN NUMBER,
+                                 p_parent_id     IN NUMBER )
+    RETURN VARCHAR2;
+END ch12_dep_hier_pkg;
+/
+
+CREATE OR REPLACE PACKAGE BODY ch12_dep_hier_pkg IS
+    FUNCTION get_dep_hierarchy ( p_department_id IN NUMBER )
+    RETURN VARCHAR2
+    IS
+        vs_result VARCHAR2(4000);
+    BEGIN
+        SELECT department_id || ' ' || department_name
+          INTO vs_result
+          FROM departments
+         WHERE department_id = p_department_id;
+
+        RETURN vs_result;
+    END get_dep_hierarchy;
+
+    FUNCTION get_dep_hierarchy ( p_department_id IN NUMBER,
+                                 p_parent_id     IN NUMBER )
+    RETURN VARCHAR2
+    IS
+        vs_result VARCHAR2(4000);
+    BEGIN
+        vs_result := get_dep_hierarchy(p_department_id);
+
+        FOR rec IN ( SELECT department_id, department_name, LEVEL AS lvl
+                       FROM departments
+                      START WITH parent_id = p_parent_id
+                    CONNECT BY PRIOR department_id = parent_id )
+        LOOP
+            vs_result := vs_result || CHR(10) || '  ' ||
+                         LPAD(' ', 3 * (rec.lvl - 1)) ||
+                         rec.department_id || ' ' || rec.department_name;
+        END LOOP;
+
+        RETURN vs_result;
+    END get_dep_hierarchy;
+END ch12_dep_hier_pkg;
+/
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('[1] get_dep_hierarchy(60)');
+    DBMS_OUTPUT.PUT_LINE(ch12_dep_hier_pkg.get_dep_hierarchy(60));
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('[2] get_dep_hierarchy(60, 90)');
+    DBMS_OUTPUT.PUT_LINE(ch12_dep_hier_pkg.get_dep_hierarchy(60, 90));
+END;
+/
