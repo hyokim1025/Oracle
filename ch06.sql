@@ -13,3 +13,8 @@ SELECT a.department_id, a.department_name
     ON a.department_id = b.department_id
  WHERE b.salary > 3000
  ORDER BY a.department_name;
+
+SELECT a.department_id, a.department_name
+  FROM departments a
+ WHERE a.department_id IN ( SELECT b.department_id
+                              FROM job_history b );
