@@ -22,3 +22,19 @@ END;
 SELECT my_initcap('hello oracle world') AS my_initcap,
        INITCAP('hello oracle world')    AS initcap
   FROM dual;
+
+CREATE OR REPLACE FUNCTION my_last_day ( ps_date IN VARCHAR2 )
+RETURN VARCHAR2
+IS
+    vd_first_day DATE;
+BEGIN
+    vd_first_day := TRUNC(TO_DATE(ps_date, 'YYYYMMDD'), 'MM');
+
+    RETURN TO_CHAR(ADD_MONTHS(vd_first_day, 1) - 1, 'YYYYMMDD');
+END;
+/
+
+SELECT my_last_day('20261130') AS my_last_day1,
+       my_last_day('20240215') AS my_last_day2,
+       TO_CHAR(LAST_DAY(TO_DATE('20240215', 'YYYYMMDD')), 'YYYYMMDD') AS last_day2
+  FROM dual;
