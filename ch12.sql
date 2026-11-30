@@ -200,3 +200,8 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE(ch12_dep_hier_pkg.get_dep_hierarchy(60, 90));
 END;
 /
+
+SET LONG 100000
+
+SELECT DBMS_METADATA.GET_DDL('PACKAGE_SPEC', 'DBMS_OUTPUT', 'SYS') AS ddl
+  FROM dual;
