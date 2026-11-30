@@ -16,3 +16,20 @@ DESC ORDERS;
 SELECT constraint_name, constraint_type, search_condition
   FROM user_constraints
  WHERE table_name = 'ORDERS';
+
+CREATE TABLE ORDER_ITEMS (
+    ORDER_ID      NUMBER(12,0),
+    LINE_ITEM_ID  NUMBER(3,0),
+    PRODUCT_ID    NUMBER(3,0),
+    UNIT_PRICE    NUMBER(8,2) DEFAULT 0,
+    QUANTITY      NUMBER(8,0) DEFAULT 0,
+    CONSTRAINT PK_ORDER_ITEMS PRIMARY KEY (ORDER_ID, LINE_ITEM_ID)
+);
+
+DESC ORDER_ITEMS;
+
+SELECT a.constraint_name, a.constraint_type, b.column_name, b.position
+  FROM user_constraints a, user_cons_columns b
+ WHERE a.constraint_name = b.constraint_name
+   AND a.table_name = 'ORDER_ITEMS'
+ ORDER BY b.position;
