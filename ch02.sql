@@ -1,0 +1,18 @@
+CREATE TABLE ORDERS (
+    ORDER_ID      NUMBER(12,0),
+    ORDER_DATE    DATE,
+    ORDER_MODE    VARCHAR2(8 BYTE),
+    CUSTOMER_ID   NUMBER(6,0),
+    ORDER_STATUS  NUMBER(2,0),
+    ORDER_TOTAL   NUMBER(8,2) DEFAULT 0,
+    SALES_REP_ID  NUMBER(6,0),
+    PROMOTION_ID  NUMBER(6,0),
+    CONSTRAINT PK_ORDER PRIMARY KEY (ORDER_ID),
+    CONSTRAINT CK_ORDER_MODE CHECK (ORDER_MODE IN ('direct', 'online'))
+);
+
+DESC ORDERS;
+
+SELECT constraint_name, constraint_type, search_condition
+  FROM user_constraints
+ WHERE table_name = 'ORDERS';
