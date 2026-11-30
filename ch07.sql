@@ -36,3 +36,20 @@ SELECT sales_month, country_region, sales_amount
           GROUP BY a.sales_month, c.country_region )
  WHERE rnk = 1
  ORDER BY sales_month;
+
+SELECT region, gubun,
+       MAX(CASE WHEN period = '201111' THEN amt || '( ' || pct || '% )' END) AS "201111",
+       MAX(CASE WHEN period = '201112' THEN amt || '( ' || pct || '% )' END) AS "201112",
+       MAX(CASE WHEN period = '201210' THEN amt || '( ' || pct || '% )' END) AS "201210",
+       MAX(CASE WHEN period = '201211' THEN amt || '( ' || pct || '% )' END) AS "201211",
+       MAX(CASE WHEN period = '201212' THEN amt || '( ' || pct || '% )' END) AS "201212",
+       MAX(CASE WHEN period = '201310' THEN amt || '( ' || pct || '% )' END) AS "201310",
+       MAX(CASE WHEN period = '201311' THEN amt || '( ' || pct || '% )' END) AS "201311"
+  FROM ( SELECT region, gubun, period,
+                SUM(loan_jan_amt) AS amt,
+                ROUND(RATIO_TO_REPORT(SUM(loan_jan_amt))
+                      OVER (PARTITION BY region, period) * 100) AS pct
+           FROM kor_loan_status
+          GROUP BY region, gubun, period )
+ GROUP BY region, gubun
+ ORDER BY region, gubun;
