@@ -6,3 +6,10 @@ SELECT a.employee_id, a.emp_name, c.job_title,
    AND b.department_id = d.department_id
    AND a.employee_id   = 101
  ORDER BY b.start_date;
+
+SELECT a.department_id, a.department_name
+  FROM departments a
+ INNER JOIN employees b
+    ON a.department_id = b.department_id
+ WHERE b.salary > 3000
+ ORDER BY a.department_name;
