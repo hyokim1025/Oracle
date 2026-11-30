@@ -1,3 +1,11 @@
 SELECT employee_id, emp_name, phone_number,
        '(02)' || SUBSTR(phone_number, 4) AS new_phone_number
   FROM employees;
+
+SELECT employee_id AS emp_id,
+       emp_name    AS emp_name,
+       hire_date   AS hire_date,
+       TRUNC(MONTHS_BETWEEN(SYSDATE, hire_date) / 12) AS years_of_service
+  FROM employees
+ WHERE MONTHS_BETWEEN(SYSDATE, hire_date) / 12 >= 10
+ ORDER BY years_of_service DESC, hire_date;
