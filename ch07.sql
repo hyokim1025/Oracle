@@ -16,3 +16,11 @@ SELECT employee_id, emp_name, hire_date,
   FROM employees
  WHERE job_id = 'SH_CLERK'
  ORDER BY hire_date;
+
+SELECT TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1) || 's' AS age_group,
+       SUM(a.amount_sold) AS sales_amount
+  FROM sales a, customers b
+ WHERE a.cust_id = b.cust_id
+   AND a.sales_month = '200112'
+ GROUP BY TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1)
+ ORDER BY TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1);
