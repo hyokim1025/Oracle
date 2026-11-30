@@ -24,3 +24,15 @@ SELECT TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1) || 's' AS ag
    AND a.sales_month = '200112'
  GROUP BY TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1)
  ORDER BY TRUNC(EXTRACT(YEAR FROM SYSDATE) - b.cust_year_of_birth, -1);
+
+SELECT sales_month, country_region, sales_amount
+  FROM ( SELECT a.sales_month, c.country_region,
+                SUM(a.amount_sold) AS sales_amount,
+                RANK() OVER (PARTITION BY a.sales_month
+                             ORDER BY SUM(a.amount_sold)) AS rnk
+           FROM sales a, customers b, countries c
+          WHERE a.cust_id    = b.cust_id
+            AND b.country_id = c.country_id
+          GROUP BY a.sales_month, c.country_region )
+ WHERE rnk = 1
+ ORDER BY sales_month;
