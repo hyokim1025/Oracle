@@ -93,3 +93,54 @@ END ch12_seq_pkg;
 SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
 SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
 SELECT ch12_seq_pkg.get_nextval AS nextval FROM dual;
+
+CREATE OR REPLACE PACKAGE ch12_exacur_pkg IS
+    CURSOR pc_depname_cur ( dep_id IN departments.department_id%TYPE )
+        RETURN departments%ROWTYPE;
+
+    PROCEDURE dep_info_proc ( p_dep_id IN departments.department_id%TYPE );
+END ch12_exacur_pkg;
+/
+
+CREATE OR REPLACE PACKAGE BODY ch12_exacur_pkg IS
+    CURSOR pc_depname_cur ( dep_id IN departments.department_id%TYPE )
+        RETURN departments%ROWTYPE
+    IS
+        SELECT *
+          FROM departments
+         WHERE department_id = dep_id;
+
+    PROCEDURE dep_info_proc ( p_dep_id IN departments.department_id%TYPE )
+    IS
+        vr_dep departments%ROWTYPE;
+    BEGIN
+        IF pc_depname_cur%ISOPEN THEN
+            DBMS_OUTPUT.PUT_LINE('Cursor was already open. Closing it first.');
+            CLOSE pc_depname_cur;
+        END IF;
+
+        OPEN pc_depname_cur(p_dep_id);
+
+        LOOP
+            FETCH pc_depname_cur INTO vr_dep;
+            EXIT WHEN pc_depname_cur%NOTFOUND;
+
+            DBMS_OUTPUT.PUT_LINE(vr_dep.department_id || ' / ' ||
+                                 vr_dep.department_name || ' / ' ||
+                                 vr_dep.parent_id);
+        END LOOP;
+
+        CLOSE pc_depname_cur;
+    END dep_info_proc;
+END ch12_exacur_pkg;
+/
+
+EXEC ch12_exacur_pkg.dep_info_proc(60);
+EXEC ch12_exacur_pkg.dep_info_proc(90);
+
+BEGIN
+    OPEN ch12_exacur_pkg.pc_depname_cur(10);
+END;
+/
+
+EXEC ch12_exacur_pkg.dep_info_proc(100);
