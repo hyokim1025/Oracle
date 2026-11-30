@@ -25,3 +25,28 @@ END;
 SET SERVEROUTPUT ON
 
 EXEC my_dep_hier_proc;
+
+DECLARE
+    TYPE va_email IS TABLE OF employees.email%TYPE
+        INDEX BY VARCHAR2(80);
+
+    va_emp  va_email;
+    vs_name VARCHAR2(80);
+BEGIN
+    FOR rec IN ( SELECT emp_name, email
+                   FROM employees )
+    LOOP
+        va_emp(rec.emp_name) := rec.email;
+    END LOOP;
+
+    vs_name := va_emp.FIRST;
+
+    WHILE vs_name IS NOT NULL
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(RPAD(vs_name, 25) || va_emp(vs_name));
+        vs_name := va_emp.NEXT(vs_name);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('count : ' || va_emp.COUNT);
+END;
+/
