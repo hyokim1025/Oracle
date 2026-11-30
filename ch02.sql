@@ -46,3 +46,17 @@ SELECT a.constraint_name, a.constraint_type, b.column_name
   FROM user_constraints a, user_cons_columns b
  WHERE a.constraint_name = b.constraint_name
    AND a.table_name = 'PROMOTIONS';
+
+CREATE SEQUENCE ORDERS_SEQ
+    INCREMENT BY 1
+    START WITH 1000
+    MINVALUE 1
+    MAXVALUE 99999999
+    NOCYCLE
+    NOCACHE;
+
+SELECT sequence_name, min_value, max_value, increment_by, last_number
+  FROM user_sequences
+ WHERE sequence_name = 'ORDERS_SEQ';
+
+SELECT ORDERS_SEQ.NEXTVAL FROM dual;
